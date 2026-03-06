@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>NyanjaView</title>
+
+<link rel="stylesheet" href="css/style.css">
+
+</head>
+
+<body>
+
+<nav class="navbar">
+
+<div class="logo">NyanjaView</div>
+
+<ul class="nav-links">
+
+<li><a href="index.html">Home</a></li>
+<li><a href="movies.html">Movies</a></li>
+<li><a href="tvshows.html">TV Shows</a></li>
+<li><a href="categories.html">Categories</a></li>
+<li><a href="subscribe.html">Subscribe</a></li>
+
+</ul>
+
+<div class="nav-right">
+
+<input type="text" placeholder="Search">
+
+<a href="login.html" class="btn">Login</a>
+
+</div>
+
+</nav>
+
+
+<!-- FEATURED MOVIE -->
+
+<section class="hero">
+
+<div>
+
+<h1>The Lake of Stars</h1>
+
+<p>A Malawian cinematic experience streaming on NyanjaView.</p>
+
+<a href="video.html" class="btn">Watch Now</a>
+
+</div>
+
+</section>
+
+
+<!-- TRENDING -->
+
+<h2 style="padding-left:40px;">Trending Now</h2>
+
+<div class="video-grid">
+
+<div class="video-card">
+<img src="https://via.placeholder.com/300x180">
+<h3>Malawi Action</h3>
+</div>
+
+<div class="video-card">
+<img src="https://via.placeholder.com/300x180">
+<h3>Drama Story</h3>
+</div>
+
+<div class="video-card">
+<img src="https://via.placeholder.com/300x180">
+<h3>Comedy Night</h3>
+</div>
+
+</div>
+
+
+<!-- NEW RELEASES -->
+
+<h2 style="padding-left:40px;">New Releases</h2>
+
+<div class="video-grid">
+
+<div class="video-card">
+<img src="https://via.placeholder.com/300x180">
+<h3>New Movie</h3>
+</div>
+
+<div class="video-card">
+<img src="https://via.placeholder.com/300x180">
+<h3>Series Episode</h3>
+</div>
+
+</div>
+
+</body>
+<script>
+async function loadVideos() {
+    try {
+        const res = await fetch("http://localhost:5000/api/videos/");
+        const videos = await res.json();
+
+        const grid = document.getElementById("videoGrid");
+        grid.innerHTML = "";
+
+        videos.forEach(video => {
+            const videoEl = document.createElement("div");
+            videoEl.classList.add("video-card");
+            videoEl.innerHTML = `
+                <h3>${video.title}</h3>
+                <p>${video.description}</p>
+                <video id="video-${video._id}" controls width="300">
+                    <source src="http://localhost:5000/${video.url}" type="video/mp4">
+                </video>
+                <p>Views: <span id="views-${video._id}">${video.views}</span></p>
+            `;
+            grid.appendChild(videoEl);
+
+            const videoTag = document.getElementById(`video-${video._id}`);
+            videoTag.addEventListener("play", async () => {
+                try {
+                    const res = await fetch(`http://localhost:5000/api/videos/view/${video._id}`, { method: "POST" });
+                    const data = await res.json();
+                    document.getElementById(`views-${video._id}`).innerText = data.views;
+                } catch(err) {
+                    console.error(err);
+                }
+            });
+        });
+
+    } catch(err) {
+        console.error("Failed to load videos:", err);
+    }
+}
+
+loadVideos();
+</script>
+
+</html>

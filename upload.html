@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<title>Upload Video</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="page-bg">
+
+<nav class="navbar">
+
+<div class="logo">NyanjaView</div>
+
+<ul class="nav-links">
+
+<li><a href="index.html">Home</a></li>
+<li><a href="upload.html">Upload</a></li>
+<li><a href="dashboard.html">Dashboard</a></li>
+
+</ul>
+
+</nav>
+
+<div class="form-box">
+
+<h2>Upload Video</h2>
+
+<form>
+
+<input type="text" placeholder="Video Title">
+
+<input type="text" placeholder="Description">
+
+<input type="text" placeholder="Category">
+
+<input type="file">
+
+<button class="btn">Upload Video</button>
+
+</form>
+
+</div>
+
+</body>
+<script>
+const form = document.querySelector("form");
+
+form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const title = document.querySelector("#title").value;
+    const description = document.querySelector("#description").value;
+    const category = document.querySelector("#category").value;
+    const file = document.querySelector("#videoFile").files[0];
+
+    const user = JSON.parse(localStorage.getItem("user"));
+
+    if(!user) return alert("You must be logged in to upload");
+
+    const formData = new FormData();
+    formData.append("title", title);
+    formData.append("description", description);
+    formData.append("category", category);
+    formData.append("creatorId", user._id);
+    formData.append("video", file);
+
+    try {
+        const res = await fetch("http://localhost:5000/api/videos/upload", {
+            method: "POST",
+            body: formData
+        });
+
+        const data = await res.json();
+        alert(data.message);
+
+    } catch(err) {
+        console.error(err);
+    }
+});
+</script>
+
+</html>
